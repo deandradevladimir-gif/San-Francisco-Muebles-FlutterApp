@@ -1,123 +1,112 @@
-# San Francisco Muebles Flutter-App
+<div align="center">
 
-**Proyecto:** App móvil Flutter para venta de muebles y artículos de madera.  
-**Autores:** Veronica Galeano, Vladimir De Andrade.
+<img src="assets/logo.png" alt="San Francisco Muebles" width="120" />
 
------
+# San Francisco Muebles
 
-## Descripción
-App móvil construida en **Flutter** que permite navegar por categorías de productos, ver detalles, agregar al carrito, gestionar órdenes y perfil de usuario. El backend está implementado usando **Firebase** (Auth, Firestore, Storage) y existen servicios en `lib/services` para encapsular la lógica de acceso a Firebase.
+**App móvil de catálogo y pedidos para una mueblería artesanal**
 
------
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
+![License](https://img.shields.io/badge/licencia-BSD--3-blue)
 
-## Setup 
-1. Instalar Flutter (SDK). Ver guía oficial. (https://docs.flutter.dev/install/with-vs-code)
-2. Activar modo desarrollador, en Windows es: Configración/Actualización y seguridad/Para programadores/Modo para desarrolladores.
-2. Descomprimir el archivo "app_muebles.rar"
-3. Instalar dependencias en la terminal de la carpeta raíz del proyecto:
-```
-   flutter pub get
-```
-5. Ejecutar la aplicación:
-```
-   flutter run
-```
-
------
-
-## Dependencias principales 
-- `firebase_core` — inicialización de Firebase. 
-- `firebase_auth` — autenticación de usuarios (email/password, Google Sign-In).  
-- `cloud_firestore` — base de datos NoSQL para productos, pedidos, usuarios. 
-- `firebase_storage` — almacenamiento de imágenes de productos.  
-- `google_sign_in` — login con Google.  
-- `provider` — gestión de estado simple. 
-- `image_picker`, `photo_view`, `smooth_page_indicator`, `intl`, `google_fonts`, `url_launcher`, `uuid`, `cupertino_icons` — utilidades para UI y experiencia.
-
-**Decisiones para uso de paquetes**
-- Firebase (Auth, Firestore, Storage): permite construir un backend completo y escalable rápidamente sin desarrollar un servidor propio, permite reducir tiempo de desarrollo.
-- Provider: usada para gestionar estado en apps Flutter pequeñas/medianas; permite mantener la UI reactiva.   
-- `image_picker` / `photo_view`: necesarios para subir y mostrar imágenes de productos sin desarrollar componentes nativos desde cero.
-
------
-
-## Arquitectura
-- **UI (screens/widgets)** — pantallas en `lib/screens/` y componentes en `lib/widgets/`.
-- **Providers** — `lib/providers` (`CartProvider` para estado de sesión y carrito, `theme_provider` para manejo de tema claro y oscuro). MultiProvider en main.dart para otros proveedores.
-- **Services** — `lib/services/*` encapsula llamadas a Firebase (`auth_service.dart`, `firestore_service.dart`, `storage_service.dart`).
-- **Models** — `lib/models/*` modelos que representan Producto, Usuario, Pedido, Articulo, Estado de pedidos.
-
-## Diagrama
-
-[ UI Screens ] <--> [ Providers ] <--> [ Services ] <--> [ Firebase (Auth, Firestore, Storage) ]  
-
------
-
-## Asistencia de IA 
-**Herramienta:** Gemini AI
-**Finalidad:** apoyo en en uso de firebase, autenticación con google, uso de firestore, subida de imágenes, generación de APK.
-**Adopciones:** 
-- Conectar tu App Flutter con Firebase: https://gemini.google.com/share/8fb8792bcbaa
-- Autenticación con Google: https://gemini.google.com/share/a8950cb97c43
-- Modelo de Datos y Servicio de Firestore: https://gemini.google.com/share/4c1bfc72b60d
-- Subida de imágenes de productos: https://gemini.google.com/share/eb7217403f76
-- Generar un APK de release para Android: https://gemini.google.com/share/297777137132
-
------
-
-## Referencias
-
-- Inspiración inicial:
-http://galeria.antoniogarciavillaran.es/
-https://juegosdigitalesparaguay.com/comprar
-
-- Provider:
-https://docs.flutter.dev/data-and-backend/state-mgmt/simple
-
-- Navegación:
-https://docs.flutter.dev/cookbook/navigation/navigation-basics
-
-- url_launcher, abrir URLs externas (Llamadas telefónicas, WhatsApp):
-https://pub.dev/packages/url_launcher
-
-- photo_view, visor de imágenes con zoom:
-https://pub.dev/packages/photo_view
-
-- google_fonts:
-https://pub.dev/packages/google_fonts
-
-- smooth_page_indicator, indicador de movimiento de galería de imágenes:
-https://pub.dev/packages/smooth_page_indicator
-
-- tooltip, para que se muestre texto al presionar de seguido:
-https://youtu.be/EeEfD5fI-5Q?si=_1xzPuEsJcsVG9q9
-
-- barra de búsqueda:
-https://www.youtube.com/watch?v=LyxYFmcYYvE
-
-- notify listeners:
-https://api.flutter.dev/flutter/foundation/ChangeNotifier/notifyListeners.html
-
-- barra de navegación:
-https://youtu.be/DVGYddFaLv0?si=qNs0jHaXgMHZop11
-
-- Badges:
-https://youtu.be/_CIHLJHVoN8?si=X77phvs-7CtRG-97
-
-- ScaffoldMessenger, SnackBar:
-https://api.flutter.dev/flutter/material/ScaffoldMessenger-class.html?_gl=1*mrh9i7*_ga*OTgxNTU0MjQxLjE3NjE2NjI4ODk.*_ga_04YGWK0175*czE3NjE2NjYzODQkbzIkZzEkdDE3NjE2NjYzOTUkajQ5JGwwJGgw
-
-- Imput numérico:
-https://www.youtube.com/watch?v=pkBWlosVjhA&t=117s
-
-- Hero animations:
-https://docs.flutter.dev/ui/animations/hero-animations
-
-- Readme: 
-https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/ 
-https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks
-
-- Varios (checkbox, toMap, temas, validar formulario, dispose, etc.):
-https://www.youtube.com/watch?v=F5SuladTAQ4&list=PLrEinz_TtEGPgwiLUMQjVVz_CkW_JzmV6
+</div>
 
 ---
+
+## Sobre el proyecto
+
+App en **Flutter** para una mueblería que fabrica a pedido. Los clientes recorren el catálogo por categorías, arman su carrito y hacen el pedido; el administrador gestiona productos, categorías y pedidos, y sigue cada uno desde la confirmación hasta la entrega.
+
+El backend es **Firebase** (Authentication, Cloud Firestore y Storage), por lo que no hay un servidor propio que mantener.
+
+Proyecto desarrollado por **Veronica Galeano** y **Vladimir De Andrade**.
+
+## Funcionalidades
+
+**Clientes**
+- Inicio de sesión con correo y contraseña o con **Google**.
+- Catálogo por categorías, búsqueda de productos y galería de imágenes con zoom.
+- Carrito con contador de artículos y confirmación del pedido con dirección de entrega.
+- Historial de pedidos con su estado y **agenda de entrega** (fecha y hora).
+- Consulta directa a la mueblería por **WhatsApp**.
+
+**Administración**
+- Alta, edición y baja de productos, con subida de imágenes a Firebase Storage.
+- Gestión de categorías.
+- Gestión de pedidos por estado: pendiente → confirmado → en fabricación → enviado → entregado (o cancelado), con días estimados de fabricación y fecha de entrega programada.
+- Contacto con el cliente por llamada o WhatsApp desde el pedido.
+
+**General**
+- Roles de **cliente** y **administrador**, con pantallas distintas para cada uno.
+- Tema claro y oscuro.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    UI["Pantallas y widgets<br/>lib/screens · lib/widgets"] <--> P["Providers<br/>carrito · tema"]
+    UI --> S["Servicios<br/>auth · firestore · storage"]
+    P --> S
+    S --> AUTH[(Firebase Auth)]
+    S --> FS[(Cloud Firestore)]
+    S --> ST[(Firebase Storage)]
+```
+
+- **Pantallas** (`lib/screens`): una por flujo, separadas para cliente y administrador.
+- **Providers** (`lib/providers`): estado del carrito y del tema con `provider`.
+- **Servicios** (`lib/services`): toda la comunicación con Firebase queda encapsulada aquí; las pantallas no llaman a Firebase directamente.
+- **Modelos** (`lib/models`): `Product`, `Category`, `AppUser`, `Order` y `OrderItem`, con su conversión desde y hacia Firestore.
+
+## Stack técnico
+
+Flutter · Dart · Firebase Authentication (correo y Google) · Cloud Firestore · Firebase Storage · Provider · image_picker · photo_view · cached_network_image · url_launcher · Google Fonts
+
+## Ejecución local
+
+**Requisitos:** [Flutter](https://docs.flutter.dev/get-started/install) y un proyecto de Firebase propio.
+
+```bash
+git clone https://github.com/deandradevladimir-gif/San-Francisco-Muebles-FlutterApp.git
+cd San-Francisco-Muebles-FlutterApp
+flutter pub get
+```
+
+La configuración de Firebase no está en el repositorio. Para generarla con tu proyecto:
+
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure      # crea lib/firebase_options.dart y google-services.json
+```
+
+En la consola de Firebase, activa **Authentication** (correo/contraseña y Google), **Firestore** y **Storage**. Después:
+
+```bash
+flutter run
+```
+
+Para que un usuario sea administrador, cambia su campo `role` a `admin` en la colección de usuarios de Firestore (por defecto todos son `client`).
+
+## Estructura
+
+```
+lib/
+├── main.dart
+├── models/        # Modelos de Firestore
+├── providers/     # Carrito y tema
+├── screens/       # Pantallas de cliente y de administración
+├── services/      # Auth, Firestore y Storage
+├── theme/         # Tema claro y oscuro
+└── widgets/       # Búsqueda de productos
+```
+
+## Autores
+
+- **Veronica Galeano**
+- **Vladimir De Andrade** · [GitHub](https://github.com/deandradevladimir-gif)
+
+## Licencia
+
+Distribuido bajo la licencia BSD 3-Clause. Ver [`LICENSE`](LICENSE).
