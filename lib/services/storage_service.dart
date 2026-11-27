@@ -1,97 +1,75 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
+import '../config/supabase_config.dart';
 
-// Servicio para manejar la subida y eliminación de imágenes en Firebase Storage
-// Las imágenes se organizan por carpetas de productos
+// Servicio para subir imágenes de productos a Supabase Storage.
+// Las imágenes se organizan en carpetas por producto: products/<productId>/<uuid>.jpg
+//
+// Antes se usaba Firebase Storage, pero desde 2024 exige el plan de pago (Blaze);
+// Supabase ofrece almacenamiento gratuito sin necesidad de tarjeta.
 class StorageService {
-  final FirebaseStorage _storage = FirebaseStorage.instance;
   final Uuid _uuid = const Uuid();
+  final http.Client _client;
 
-  // Sube múltiples imágenes desde archivos File (móvil/desktop)
-  // Retorna una lista con las URLs de descarga de cada imagen subida
+  StorageService({http.Client? client}) : _client = client ?? http.Client();
+
+  // Sube varias imágenes desde archivos (móvil/escritorio) y devuelve sus URLs públicas
   Future<List<String>> uploadProductImages(
     String productId,
     List<File> images,
   ) async {
-    try {
-      List<String> downloadUrls = [];
-
-      // Subimos cada imagen por separado y guardamos su URL
-      for (File imageFile in images) {
-        // Generamos un nombre único para evitar colisiones
-        final String fileName = _uuid.v4();
-        final Reference ref = _storage
-            .ref()
-            .child('products')
-            .child(productId)
-            .child('$fileName.jpg');
-
-        // putFile es específico para objetos File
-        final UploadTask uploadTask = ref.putFile(imageFile);
-        final TaskSnapshot snapshot = await uploadTask;
-        final String downloadUrl = await snapshot.ref.getDownloadURL();
-        downloadUrls.add(downloadUrl);
-      }
-
-      return downloadUrls;
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error al subir múltiples imágenes: $e');
-      }
-      rethrow;
+    final List<String> urls = [];
+    for (final File imageFile in images) {
+      urls.add(await uploadProductImage(await imageFile.readAsBytes(), productId));
     }
+    return urls;
   }
 
-  // Sube una imagen desde bytes (útil para web)
-  // Retorna la URL de descarga de la imagen
+  // Sube una imagen desde bytes (también sirve para web) y devuelve su URL pública
   Future<String> uploadProductImage(
     Uint8List imageBytes,
     String productId,
   ) async {
-    try {
-      final String fileName = _uuid.v4();
-      final Reference ref = _storage
-          .ref()
-          .child('products')
-          .child(productId)
-          .child('$fileName.jpg');
-      final UploadTask uploadTask = ref.putData(imageBytes);
-      final TaskSnapshot snapshot = await uploadTask;
-      final String downloadUrl = await snapshot.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      if (kDebugMode) {
-        print('Error al subir la imagen: $e');
-      }
-      rethrow;
+    final String path = 'products/$productId/${_uuid.v4()}.jpg';
+    final Uri uploadUri = Uri.parse(
+      '${SupabaseConfig.url}/storage/v1/object/${SupabaseConfig.bucket}/$path',
+    );
+
+    final http.Response response = await _client.post(
+      uploadUri,
+      headers: {
+        'apikey': SupabaseConfig.publishableKey,
+        'Authorization': 'Bearer ${SupabaseConfig.publishableKey}',
+        'Content-Type': 'image/jpeg',
+        'x-upsert': 'false',
+      },
+      body: imageBytes,
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint('Error al subir la imagen (${response.statusCode}): ${response.body}');
+      throw Exception('No se pudo subir la imagen (código ${response.statusCode}).');
     }
+
+    return publicUrl(path);
   }
 
-  // Elimina una imagen específica usando su URL
-  // Útil cuando quieres eliminar solo una imagen del producto
+  // URL pública de un archivo del bucket
+  static String publicUrl(String path) =>
+      '${SupabaseConfig.url}/storage/v1/object/public/${SupabaseConfig.bucket}/$path';
+
+  // La clave publicable no tiene permiso para borrar archivos (es intencional:
+  // así nadie puede eliminar imágenes con la clave que va dentro de la app).
+  // Al quitar una imagen solo se elimina su referencia en Firestore; el archivo
+  // queda en el bucket y puede limpiarse desde el panel de Supabase.
   Future<void> deleteImageByUrl(String imageUrl) async {
-    try {
-      final Reference ref = _storage.refFromURL(imageUrl);
-      await ref.delete();
-    } catch (e) {
-      print('Error al eliminar imagen por URL: $e');
-    }
+    debugPrint('Imagen desvinculada del producto (el archivo se conserva): $imageUrl');
   }
 
-  // Elimina todas las imágenes de un producto
-  // Se usa cuando borras un producto completo
   Future<void> deleteProductImages(String productId) async {
-    try {
-      final ListResult result =
-          await _storage.ref().child('products').child(productId).listAll();
-      for (final Reference ref in result.items) {
-        await ref.delete();
-      }
-    } catch (e) {
-      print('Error al eliminar imágenes del producto: $e');
-    }
+    debugPrint('Imágenes del producto $productId desvinculadas (los archivos se conservan).');
   }
 }
