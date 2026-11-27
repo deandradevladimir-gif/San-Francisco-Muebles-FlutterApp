@@ -28,8 +28,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Versión con la que se desarrolló el proyecto (compatible con Gradle 8.12 / AGP 8.7)
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.32.7"
           channel: stable
           cache: true
 
